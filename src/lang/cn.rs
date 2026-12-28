@@ -850,5 +850,6 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("An MCP client wants to connect to {} and take initial control. Your input is blocked until you take over. Allow?", "MCP 客户端想要连接到 {} 并获得初始控制权。在您接管前，您的输入将被阻止。是否允许？"),
         ("Change permanent password", ""),
         ("Too short, at least 12 characters.", ""),
+        ("Draw sessions with the graphics card", ""),
     ].iter().cloned().collect();
 }

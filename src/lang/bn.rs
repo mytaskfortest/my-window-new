@@ -302,5 +302,6 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Set permanent password", "স্থায়ী পাসওয়ার্ড দিন"),
         ("Change permanent password", "স্থায়ী পাসওয়ার্ড বদলান"),
         ("Too short, at least 12 characters.", "খুব ছোট, কমপক্ষে ১২ অক্ষর দিন।"),
+        ("Draw sessions with the graphics card", "গ্রাফিক্স কার্ড দিয়ে সেশন আঁকুন"),
     ].iter().cloned().collect();
 }

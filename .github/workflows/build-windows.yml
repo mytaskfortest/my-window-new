@@ -113,6 +113,11 @@ jobs:
           path: dist/MyWindow-x64.exe
           if-no-files-found: error
 
+      - name: Test a session drawn by the graphics card and by the CPU
+        shell: pwsh
+        timeout-minutes: 5
+        run: ./.github/scripts/session-test.ps1
+
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/v')
         env:

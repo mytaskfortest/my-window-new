@@ -267,6 +267,7 @@ class Enhancements: Reactor.Component {
         return <li>{translate('Enhancements')}
             <menu #enhancements-menu>
                 {(has_hwcodec || has_vram) ? <li #enable-hwcodec><span>{svg_checkmark}</span>{translate("Enable hardware codec")}</li> : ""}
+                {is_win && <li #session-gpu-drawing><span>{svg_checkmark}</span>{translate("Draw sessions with the graphics card")}</li>}
                 <li #enable-abr><span>{svg_checkmark}</span>{translate("Adaptive bitrate")} (beta)</li>
                 <li #screen-recording>{translate("Recording")}</li>
                 {support_remove_wallpaper ? <li #allow-remove-wallpaper><span>{svg_checkmark}</span>{translate("Remove wallpaper during incoming sessions")}</li> : ""}
@@ -291,6 +292,8 @@ class Enhancements: Reactor.Component {
                 if (is_opt_fixed) {
                     el.state.disabled = true;
                 }
+            } else if (el.id == "session-gpu-drawing") {
+                el.attributes.toggleClass("selected", handler.get_local_option(el.id) != "N");
             } else if (el.id == "keep-awake-during-incoming-sessions") {
                 var enabled = handler.get_option(el.id) != "N";
                 el.attributes.toggleClass("selected", enabled);
@@ -314,6 +317,8 @@ class Enhancements: Reactor.Component {
             }
         } else if (v.indexOf("allow-") == 0) {
             handler.set_option(v, handler.get_option(v) == 'Y' ? default_option_no : 'Y');
+        } else if (v == "session-gpu-drawing") {
+            handler.set_local_option(v, handler.get_local_option(v) != "N" ? "N" : "Y");
         } else if (v == 'keep-awake-during-incoming-sessions') {
             handler.set_option(v, handler.get_option(v) != 'N' ? 'N' : default_option_yes);
         } else if (v == 'screen-recording') {

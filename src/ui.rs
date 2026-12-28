@@ -77,7 +77,11 @@ pub fn start(args: &mut [String]) {
     // https://github.com/rustdesk/rustdesk/issues/132#issuecomment-886069737
     #[cfg(windows)]
     allow_err!(sciter::set_options(sciter::RuntimeOptions::GfxLayer(
-        sciter::GFX_LAYER::WARP
+        if is_session_drawn_by_gpu(args) {
+            sciter::GFX_LAYER::D2D
+        } else {
+            sciter::GFX_LAYER::WARP
+        }
     )));
     use sciter::SCRIPT_RUNTIME_FEATURES::*;
     allow_err!(sciter::set_options(sciter::RuntimeOptions::ScriptFeatures(
@@ -150,6 +154,8 @@ pub fn start(args: &mut [String]) {
         let pass = iter.next().unwrap_or(&"".to_owned()).clone();
         let args: Vec<String> = iter.map(|x| x.clone()).collect();
         frame.set_title(&id);
+        #[cfg(windows)]
+        frame.sciter_handler(SessionHostHandler {});
         frame.register_behavior("native-remote", move || {
             let handler =
                 remote::SciterSession::new(cmd.clone(), id.clone(), pass.clone(), args.clone());
@@ -846,6 +852,28 @@ impl sciter::EventHandler for UI {
 impl sciter::host::HostHandler for UIHostHandler {
     fn on_graphics_critical_failure(&mut self) {
         log::error!("Critical rendering error: e.g. DirectX gfx driver error. Most probably bad gfx drivers.");
+    }
+}
+
+/// Local option, on unless it is "N". Only session windows use it: if a graphics driver
+/// draws them black, the main window still works and can turn it off.
+#[cfg(windows)]
+const OPTION_SESSION_GPU: &str = "session-gpu-drawing";
+
+#[cfg(windows)]
+fn is_session_drawn_by_gpu(args: &[String]) -> bool {
+    args.first().map_or(false, |arg| arg == "--connect")
+        && get_local_option(OPTION_SESSION_GPU.to_owned()) != "N"
+}
+
+#[cfg(windows)]
+struct SessionHostHandler {}
+
+#[cfg(windows)]
+impl sciter::host::HostHandler for SessionHostHandler {
+    fn on_graphics_critical_failure(&mut self) {
+        log::error!("The graphics driver failed, the next session is drawn by the CPU");
+        set_local_option(OPTION_SESSION_GPU.to_owned(), "N".to_owned());
     }
 }
 
